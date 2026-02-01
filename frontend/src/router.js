@@ -7,8 +7,8 @@ import UserDataView from "@/Components/Pages/UserDataPage.vue";
 import AdminPanel from "@/Components/Pages/AdminPanelPage.vue";
 
 const routes = [
-    {path: '/', component: StartScreen},
-    {path: '/game', component: GameView},
+    // {path: '/', component: StartScreen},
+    {path: '/', component: GameView},
     {path: '/registration', component: RegistrationView},
     {path: '/authorization', component: AuthorizationView},
     {path: '/profile', component: UserDataView},

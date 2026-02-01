@@ -6,7 +6,7 @@ export const useAvatarStore = defineStore('avatar', () => {
     const avatar = ref('')
 
     function getAvatar() {
-        apiClient.get('/profile/getAvatar', {
+        apiClient.get('/profile/avatar/show', {
             responseType: 'blob',
             headers: {
                 'Cache-control': 'no-cache'

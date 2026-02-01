@@ -1,10 +1,10 @@
 <script setup>
 import {computed, onMounted, reactive, ref} from 'vue'
 import Level from '../Level.vue'
-import WinningStreak from '../Winning_streak.vue';
+import WinningStreak from '../Experience.vue';
 import AnswerOptions from '../AnswerOptions.vue';
 import Layout from '../Layout.vue';
-import Emoji from '../Emoji.vue';
+import Emoji from '../Image.vue';
 import apiClient from "@/utils/api.js";
 import {useGameStatStore} from "../../../stores/GameStatistics.js";
 
@@ -13,6 +13,7 @@ const imageUrl = ref(null)
 const rightId = ref()
 const rightAnswer = ref(null)
 const storage = useGameStatStore()
+const difficultiesId = ref()
 
 const computedLevel = computed(() => {
   return Math.floor(stats.experience / 1000)
@@ -20,30 +21,35 @@ const computedLevel = computed(() => {
 
 const stats = reactive({
   level: computedLevel,
-  winningStreak: null,
-  experience: null
+  winning_streak: storage.stats.winning_streak,
+  experience: storage.stats.experience
 })
 
 const streakTiers = [
   {streak: 0, bonus: 0},
-  {streak: 3, bonus: 150},
-  {streak: 6, bonus: 300},
-  {streak: 9, bonus: 450}
+  {streak: 3, bonus: 50},
+  {streak: 6, bonus: 100},
+  {streak: 9, bonus: 150}
 ]
+
+const rewardLimits = {
+  1: 100,
+  2: 150,
+  3: 200
+}
+
 
 function getGameData() {
   apiClient.get('/game/data')
       .then(response => {
         films.value = response.data.films.map(film => film.name)
-
         rightId.value = response.data.films.find(film => film.is_correct === true).id
-
         rightAnswer.value = response.data.films.find(film => film.id === rightId.value).name
-
+        difficultiesId.value = response.data.films.find(film => film.id === rightId.value).difficult_id
         getFrame(rightId.value)
       })
-      .catch(e => {
-        console.log('Перехват в getGameData', e)
+      .catch(error => {
+        console.log('Перехват в getGameData', error)
       })
 }
 
@@ -57,40 +63,42 @@ function getFrame(rightId) {
       .then(response => {
         imageUrl.value = URL.createObjectURL(response.data)
       })
-      .catch(e => {
-        console.log(e)
+      .catch(error => {
+        console.log(error)
       })
 }
 
 
 function saveData() {
-  apiClient.post('/game/saveStatistics', stats)
+  apiClient.post('/game/statistics/save', stats)
       .then(response => {
         stats.experience = response.data.experience
-        stats.winningStreak = response.data.winningStreak
+        stats.winning_streak = response.data.winning_streak
       })
-      .catch(e => {
-        console.log('saveData:', e)
+      .catch(error => {
+        console.log('saveData:', error)
       })
 }
 
-
+function showData() {
+  console.log(stats.experience, stats.winning_streak, stats.level, storage.stats.experience)
+}
 
 function getStatistics() {
-  apiClient.get('/game/statistics')
+  apiClient.get('/game/statistics/me')
       .then(response => {
-        stats.experience = response.data.experience
-        stats.winningStreak = response.data.winningStreak
+        stats.winning_streak = response.data.stats.winning_streak
+        stats.experience = response.data.stats.experience
       })
-      .catch(e => {
-        console.log('saveData:', e)
+      .catch(error => {
+        console.log('saveData:', error)
       })
 }
 
 function getStreakBonus() {
   const arr = streakTiers.length
   for (let i = arr - 1; i >= 0; i--) {
-    if (stats.winningStreak >= streakTiers[i].streak) {
+    if (stats.winning_streak >= streakTiers[i].streak) {
       return streakTiers[i].bonus
     }
   }
@@ -101,11 +109,11 @@ function answer(film) {
   const flag = film === rightAnswer.value
   const bonus = getStreakBonus()
   if (flag) {
-    stats.winningStreak++
-    stats.experience += 100 + bonus
+    stats.winning_streak++
+    stats.experience += rewardLimits[difficultiesId.value] + bonus
 
   } else {
-    stats.winningStreak = 0
+    stats.winning_streak = 0
     stats.experience -= 200
   }
 
@@ -115,48 +123,38 @@ function answer(film) {
   getGameData()
 }
 
+function removeStats() {
+  apiClient.post('/game/statistics/remove')
+  stats.winning_streak = 0
+  stats.experience = 0
+}
+
 onMounted(() => {
   getStatistics()
   getGameData()
 })
-
-
 </script>
 
 <template>
   <div class="container">
     <Layout
-
     >
-      <div class="stats-row">
-        <Level
-            class="component-card level"
-            :level="computedLevel"
-        >
+      <div class="game-container">
 
-        </Level>
+        <Level :level="computedLevel"/>
 
-        <WinningStreak
-            class="component-card experience"
-            :experience="stats.experience"
-        >
+        <WinningStreak class="component-card experience"/>
 
-        </WinningStreak>
+        <Emoji class="component-card emoji-container" :imageUrl="imageUrl"/>
+
+        <AnswerOptions
+            class="component-card answer-options"
+            :films="films"
+            @film=" film => { answer(film) }"
+            @remove="removeStats"
+        />
+
       </div>
-
-      <Emoji
-          class="component-card emoji-container"
-          :imageUrl="imageUrl"
-      />
-
-      <AnswerOptions
-          class="component-card answer-options"
-          :films="films"
-          @film=" film => {
-            answer(film)
-        }"
-      >
-      </AnswerOptions>
     </Layout>
 
   </div>
@@ -168,6 +166,14 @@ onMounted(() => {
   margin: 0;
 }
 
+body {
+  background: #121524;
+}
+
+.game-container {
+
+}
+
 /* Общий стиль для всех компонентов */
 .component-card {
   background: white;
@@ -175,38 +181,7 @@ onMounted(() => {
   padding: 20px;
   margin-bottom: 20px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e1e5e9;
-}
 
-/* Специфичные стили для каждого компонента */
-.layout {
-  background: linear-gradient(135deg, cadetblue 0%, #5f9ea0 100%);
-  color: white;
-  text-align: center;
-}
-
-.level {
-  background: #68904D;
-  color: white;
-  font-weight: bold;
-}
-
-.experience {
-  background: #EE9B01;
-  color: white;
-  font-weight: bold;
-}
-
-.emoji-container {
-  text-align: center;
-  font-size: 3rem;
-  background: #f8f9fa;
-  border: 2px dashed #68904D;
-}
-
-/* Стили для вариантов ответов */
-.answer-options {
-  background: white;
 }
 
 /* Состояния для правильных/неправильных ответов */

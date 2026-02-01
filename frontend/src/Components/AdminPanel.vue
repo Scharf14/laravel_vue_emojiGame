@@ -1,14 +1,17 @@
 <script setup>
-import {ref, reactive} from 'vue'
+import {reactive, ref} from 'vue'
 import apiClient from "@/utils/api.js";
 
 const showMovieForm = ref(false)
+const showXLSXForm = ref(false)
 
 const newMovie = reactive({
   name: '',
   difficult_id: '',
   path_to_film: ''
 })
+
+const xlsxInput = ref()
 
 function addMovie() {
   const data = new FormData()
@@ -17,21 +20,44 @@ function addMovie() {
   data.append('difficult_id', newMovie.difficult_id)
   data.append('path_to_film', newMovie.path_to_film)
 
-  apiClient.post('/admin/film', newMovie, {
+  apiClient.post('/admin/film', data, {
     headers: {
       "Content-Type": 'multipart/form-data'
     }
-  })
+  }).then(response => console.log(response))
   newMovie.name = ''
   newMovie.difficult_id = ''
   newMovie.path_to_film = ''
   showMovieForm.value = false
 }
 
+function addXLSX() {
+  const data = new FormData()
+
+  data.append('file', xlsxInput.value)
+
+  apiClient.post('/admin/xlsx', data, {
+    headers: {
+      "Content-Type": 'multipart/form-data'
+    }
+  }).then(response => console.log(response.data))
+  showXLSXForm.value = false
+}
+
+
 const cancelAddMovie = () => {
   showMovieForm.value = false
   newMovie.name = ''
   newMovie.difficulty = ''
+}
+
+function saveSelectFilm(e) {
+  newMovie.path_to_film = e.target.files[0]
+}
+
+function saveSelectXLSX(e) {
+  xlsxInput.value = e.target.files[0]
+  console.log(xlsxInput.value)
 }
 
 </script>
@@ -42,16 +68,37 @@ const cancelAddMovie = () => {
       <h2 class="title">Admin panel</h2>
 
       <div class="admin-content">
-        <!-- Кнопка для открытия формы добавления фильма -->
         <button
-            @click="showMovieForm = true"
+            @click="showMovieForm=true"
             class="admin-button primary"
-            v-if="!showMovieForm"
-        >
-          Add film
+            v-if="!showMovieForm">Add film
         </button>
 
-        <!-- Форма добавления фильма -->
+        <button
+            @click="showXLSXForm=true"
+            class="admin-button primary"
+            v-if="!showXLSXForm"> Add XLSX
+        </button>
+
+        <div v-if="showXLSXForm" class="movie-form">
+          <h3 class="form-title">add xlsx</h3>
+
+          <div class="admin-form">
+            <div class="input-group">
+              <label class="label">File</label>
+              <input
+                  type="file"
+                  required
+                  @change="saveSelectXLSX"
+                  class="input">
+              <div class="form-buttons">
+                <button class="admin-button primary" @click="addXLSX">Add</button>
+                <button class="admin-button secondary" @click="showXLSXForm=false">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div v-if="showMovieForm" class="movie-form">
           <h3 class="form-title">Add new film</h3>
 
@@ -63,17 +110,13 @@ const cancelAddMovie = () => {
                   type="text"
                   class="input"
                   placeholder="Enter the movie title"
-                  required
-              >
+                  required>
             </div>
+
 
             <div class="input-group">
               <label class="label">Difficult</label>
-              <select
-                  v-model="newMovie.difficult_id"
-                  class="input"
-                  required
-              >
+              <select v-model="newMovie.difficult_id" class="input" required>
                 <option value="">Take difficult</option>
                 <option value="1">easy</option>
                 <option value="2">medium</option>
@@ -84,21 +127,16 @@ const cancelAddMovie = () => {
               <label class="label">File</label>
               <input
                   type="file"
-                  @change="handleFileUpload"
+                  @change="saveSelectFilm"
                   class="input"
-                  required
-              >
+                  id="file-upload"
+                  required>
             </div>
             <div class="form-buttons">
-              <button type="submit" class="admin-button primary">
-                Add film
-              </button>
+              <button type="submit" class="admin-button primary">Add film</button>
               <button
-                  type="button"
                   @click="cancelAddMovie"
-                  class="admin-button secondary"
-              >
-                Cancel
+                  class="admin-button secondary">Cancel
               </button>
             </div>
           </form>
@@ -113,26 +151,27 @@ const cancelAddMovie = () => {
 <style scoped>
 
 .admin-container {
-  min-height: 100vh;
+  margin-top: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: #f8f9fa;
+  background: #121524;
 }
 
 .admin-card {
-  background: white;
+  background: #2d2e33;
   padding: 2.5rem;
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
   width: 100%;
   max-width: 500px;
+  border: 1px solid #f2e3cc;
 }
 
 .title {
   text-align: center;
-  color: #333;
+  color: #f2e3cc;
   margin-bottom: 2rem;
   font-size: 1.5rem;
   font-weight: 600;
@@ -145,14 +184,14 @@ const cancelAddMovie = () => {
 }
 
 .movie-form {
-  background: #f8f9fa;
+  background: #2d2e33;
   padding: 1.5rem;
   border-radius: 8px;
   border: 2px solid #e1e5e9;
 }
 
 .form-title {
-  color: #333;
+  color: #f2e3cc;
   margin-bottom: 1.5rem;
   font-size: 1.2rem;
   font-weight: 600;
@@ -173,7 +212,7 @@ const cancelAddMovie = () => {
 
 .label {
   font-weight: 500;
-  color: #555;
+  color: #f2e3cc;
   font-size: 0.9rem;
 }
 
@@ -190,15 +229,8 @@ const cancelAddMovie = () => {
   display: none;
 }
 
-.input:focus {
-  outline: none;
-  border-color: #667eea;
-  background-color: white;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-}
-
 .input::placeholder {
-  color: #a0a0a0;
+  color: black;
 }
 
 .form-buttons {
@@ -209,35 +241,6 @@ const cancelAddMovie = () => {
 
 .form-buttons .admin-button {
   flex: 1;
-}
-
-.buttons-container {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-height: 60px;
-}
-
-.action-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  margin-top: 1rem;
-}
-
-.action-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.group-title {
-  color: #555;
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  border-bottom: 1px solid #e1e5e9;
-  padding-bottom: 0.5rem;
 }
 
 .admin-button {
@@ -253,84 +256,20 @@ const cancelAddMovie = () => {
 }
 
 .admin-button.primary {
-  background: #EE9B01;
+  background: #2d2e33;
+  color: #f2e3cc;
+}
+
+.custom-file-btn {
+  display: inline-block;
+  background-color: #2d2e33;
   color: white;
+  padding: 10px 20px;
+  border-radius: 6px;
+  border: 1px solid #f2e3cc;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
 }
 
-.admin-button.secondary {
-  background: #6c757d;
-  color: white;
-}
-
-.admin-button.danger {
-  background: #dc3545;
-  color: white;
-}
-
-.admin-button.success {
-  background: #28a745;
-  color: white;
-}
-
-.admin-button.info {
-  background: #17a2b8;
-  color: white;
-}
-
-.admin-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-}
-
-.admin-button:active {
-  transform: translateY(0);
-}
-
-/* Адаптивность */
-@media (max-width: 768px) {
-  .admin-card {
-    padding: 2rem;
-    margin: 1rem;
-  }
-
-  .admin-button {
-    padding: 0.75rem;
-    font-size: 0.9rem;
-  }
-
-  .form-buttons {
-    flex-direction: column;
-  }
-}
-
-/* Анимации */
-.buttons-container > * {
-  animation: fadeIn 0.3s ease-in;
-}
-
-.movie-form {
-  animation: slideDown 0.3s ease-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 </style>

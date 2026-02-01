@@ -35,7 +35,6 @@
       <path value="$PROJECT_DIR$/backend/vendor/carbonphp/carbon-doctrine-types" />
       <path value="$PROJECT_DIR$/backend/vendor/league/mime-type-detection" />
       <path value="$PROJECT_DIR$/backend/vendor/league/flysystem-local" />
-      <path value="$PROJECT_DIR$/backend/vendor/webmozart/assert" />
       <path value="$PROJECT_DIR$/backend/vendor/guzzlehttp/uri-template" />
       <path value="$PROJECT_DIR$/backend/vendor/fruitcake/php-cors" />
       <path value="$PROJECT_DIR$/backend/vendor/guzzlehttp/guzzle" />
@@ -135,6 +134,7 @@
       <path value="$PROJECT_DIR$/backend/vendor/lcobucci/jwt" />
       <path value="$PROJECT_DIR$/backend/vendor/lcobucci/clock" />
       <path value="$PROJECT_DIR$/backend/vendor/laravel/telescope" />
+      <path value="$PROJECT_DIR$/backend/vendor/shuchkin/simplexlsx" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.2" />

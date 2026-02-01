@@ -23,8 +23,7 @@ class AuthController extends Controller
         $token = Str::random(10);
         $user->token = $token;
 
-
-        $userStat = $user->userStat()->create(['level' => 1, 'experience' => 0, 'winning_streak' => 0]);
+        $userStat = $user->userStat()->create(['level' => 0, 'experience' => 0, 'winning_streak' => 0]);
 
         $user->save();
 
@@ -35,6 +34,7 @@ class AuthController extends Controller
             'message' => 'registration successful'
         ], 201);
     }
+
 
     public function login(AuthUserRequest $request)
     {

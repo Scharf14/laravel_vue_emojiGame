@@ -17,7 +17,7 @@ function register() {
         localStorage.setItem('stat', JSON.stringify(response.data.stat))
         localStorage.setItem('user', JSON.stringify(response.data.user))
         localStorage.setItem('token', response.data.token)
-        router.push('/game')
+        router.push('/')
       })
       .catch(e =>{
         console.log(e)
@@ -74,7 +74,7 @@ function register() {
 
 <style scoped>
 .register-container {
-  min-height: 100vh;
+  margin-top: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -82,7 +82,7 @@ function register() {
 }
 
 .register-card {
-  background: white;
+  background: #2d2e33;
   padding: 2.5rem;
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
@@ -92,7 +92,7 @@ function register() {
 
 .title {
   text-align: center;
-  color: #333;
+  color: #f2e3cc;
   margin-bottom: 2rem;
   font-size: 1.5rem;
   font-weight: 600;
@@ -112,7 +112,7 @@ function register() {
 
 .label {
   font-weight: 500;
-  color: #555;
+  color: #f2e3cc;
   font-size: 0.9rem;
 }
 
@@ -122,24 +122,13 @@ function register() {
   border-radius: 8px;
   font-size: 1rem;
   transition: all 0.3s ease;
-  background-color: #f8f9fa;
-}
-
-.input:focus {
-  outline: none;
-  border-color: #667eea;
   background-color: white;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
-.input::placeholder {
-  color: #a0a0a0;
-}
 
 .register-button {
-  background: #EE9B01;
+  background: #2d2e33;
   color: white;
-  border: none;
   padding: 0.875rem;
   border-radius: 8px;
   font-size: 1rem;
@@ -147,6 +136,7 @@ function register() {
   cursor: pointer;
   transition: all 0.3s ease;
   margin-top: 0.5rem;
+  border: 1px solid #f2e3cc;
 }
 
 .register-button:hover {

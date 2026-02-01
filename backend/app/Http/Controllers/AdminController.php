@@ -3,55 +3,40 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFilmRequest;
+use App\Http\Requests\XLSXFileRequest;
 use Illuminate\Http\Request;
 use App\Models\Film;
+use Shuchkin\SimpleXLSX;
 
 class AdminController extends Controller
 {
     public function film(StoreFilmRequest $request)
     {
-       $data = $request->validated();
-       $file = $request->file('path_to_film');
-       $filePath = $file->storeAs('films', $file->getClientOriginalName(), 'public');
-       $film = Film::create([
-           'name' => $request->name,
-           'difficult_id' => $request->difficult_id,
-           'path_to_film' => $filePath
-       ]);
+        $data = $request->validated();
+        $file = $request->file('path_to_film');
+        $filePath = $file->storeAs('films', $file->getClientOriginalName(), 'public');
+        $film = Film::query()->create([
+            //TODO: исправить на валидированные данные
+            'name' => $request->name,
+            'difficult_id' => $request->difficult_id,
+            'path_to_film' => $filePath
+        ]);
 
-       return response()->json([
-          'film'=> $film
-       ]);
-    }
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
+        return response()->json([
+            'film' => $film,
+        ]);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+    public function xlsx(XLSXFileRequest $request) {
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+        $data = $request->validated();
+        $file = $data['file'];
+        $filePath = $file->getPathname();
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $xlsx = SimpleXLSX::parse($filePath);
+
+        return response()->json([
+            'films'=> $xlsx->rows()
+        ]);
     }
 }

@@ -1,26 +1,30 @@
 import {defineStore} from 'pinia'
-import {computed, reactive, ref} from 'vue'
-import api from "@/utils/api.js";
-import axios from "axios";
+import {computed, reactive} from 'vue'
 import apiClient from "@/utils/api.js";
+
 export const useGameStatStore = defineStore('gameStats', () => {
     const stats = reactive({
-        winningStreak: null,
+        winning_streak: null,
         level: null,
         experience: null
     })
 
-    function getStats() {
+    stats.level = computed(() => {
+        return Math.floor(stats.experience / 1000)
+    })
 
-        apiClient.get('/game/statistics')
+    function getStats() {
+        apiClient.get('/game/statistics/me')
             .then(response => {
-                stats.winningStreak = response.data.winningStreak
-                stats.experience = response.data.experience
+                stats.experience = response.data.stats.experience
+                stats.winning_streak = response.data.stats.winning_streak
             })
+            .catch(error => console.log(error))
     }
+
     return {
         stats,
-        getStats
+        getStats,
     }
 })
 

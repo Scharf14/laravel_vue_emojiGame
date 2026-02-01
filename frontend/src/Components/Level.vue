@@ -1,5 +1,4 @@
 <script setup>
-import {computed, ref} from 'vue'
 
 const props = defineProps({
   level: Number
@@ -17,11 +16,13 @@ const props = defineProps({
 
 <style scoped>
 .levelContainer {
-  margin-top: 100px;
+  margin-top: 40px;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: cadetblue;
+  color: #f2e3cc;
+  font-weight: bold;
+  background: #121524;
 }
 
 </style>

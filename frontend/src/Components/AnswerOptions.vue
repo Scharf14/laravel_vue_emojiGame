@@ -1,19 +1,23 @@
 <script setup>
-import {ref, onMounted, computed} from 'vue'
+import {ref} from 'vue'
 import apiClient from "@/utils/api.js";
-import axios from "axios";
-import router from "@/router.js";
+import {useGameStatStore} from "../../stores/GameStatistics.js";
 
 const props = defineProps({
   films: Array
 })
 
-const emit = defineEmits(['film'])
+const emit = defineEmits(['film','remove'])
 
 function answer(film) {
   emit('film', film)
 }
 
+function removeStats() {
+  emit('remove')
+}
+
+const cinema = ref()
 
 </script>
 
@@ -29,25 +33,46 @@ function answer(film) {
           {{ film }}
         </button>
       </div>
+      <button class="get-films-api" @click="removeStats">REMOVESTATS</button>
     </div>
   </div>
 </template>
 
 <style scoped>
 
+.get-films-api {
+  border: none;
+  display: block;
+  margin: 15px 0;
+  width: 100%;
+  border-radius: 10px;
+  height: 50px;
+  background: #2d2e33;
+  color: #f2e3cc;
+  border-left: 4px solid #f2e3cc;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.get-films-api:hover {
+  transform: translateX(6px);
+}
+
+
 .options-container {
   max-width: 600px;
   margin: 30px auto;
   padding: 0 20px;
   font-family: 'Arial', sans-serif;
+  background: #121524;
 }
 
 .main-bar {
-  background: white;
+  background: #121524;
   border-radius: 12px;
   padding: 25px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-  border: 2px solid #68904D;
+  border: 2px solid #f2e3cc;
 }
 
 .main-bar h2 {
@@ -55,7 +80,7 @@ function answer(film) {
   font-size: 22px;
   font-weight: bold;
   text-align: center;
-  color: #68904D;
+  color: #f2e3cc;
 }
 
 .answers {
@@ -70,18 +95,16 @@ function answer(film) {
   padding: 15px 20px;
   border: none;
   border-radius: 8px;
-  background: #f8f9fa;
-  color: #333;
+  background: #2d2e33;
+  color: #f2e3cc;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
-  border-left: 4px solid cadetblue;
+  border-left: 4px solid #f2e3cc;
 }
 
 .answers button:hover {
-  background: #68904D;
-  color: white;
   transform: translateX(5px);
 }
 

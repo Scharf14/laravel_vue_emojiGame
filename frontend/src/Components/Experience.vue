@@ -1,5 +1,8 @@
 <script setup>
 import {computed, ref} from 'vue'
+import {useGameStatStore} from "../../stores/GameStatistics.js";
+
+const statStore = useGameStatStore()
 
 const props = defineProps({
   experience: Number
@@ -13,7 +16,7 @@ const stats = computed(() => {
 <template>
   <div class="win-container">
     <div>
-      <p>Experience: {{ stats }}</p>
+      <p>Experience: {{ statStore.stats.experience }}</p>
     </div>
   </div>
 </template>
@@ -24,7 +27,9 @@ const stats = computed(() => {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: cadetblue;
+  font-weight: bold;
+  color: #f2e3cc;
+  background: #121524;
 }
 
 </style>

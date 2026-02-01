@@ -6,5 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class UserStat extends Model
 {
-    protected $fillable = ['experience', 'level', 'winstreak'];
+    protected $fillable = [
+        'experience',
+        'level',
+        'winning_streak'
+    ];
+
+
 }

@@ -9,8 +9,9 @@
         "php": "^8.2",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.2",
-        "laravel/telescope": "^5.15",
+        "laravel/telescope": "^5.16",
         "laravel/tinker": "^2.10.1",
+        "shuchkin/simplexlsx": "^1.1",
         "tymon/jwt-auth": "^2.2"
     },
     "require-dev": {
@@ -73,7 +74,7 @@
     "extra": {
         "laravel": {
             "dont-discover": [
-                "laravel/telescope"
+
             ]
         }
     },

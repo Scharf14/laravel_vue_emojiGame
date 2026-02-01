@@ -3,29 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EditStatsRequest;
-use App\Http\Requests\StoreFilmRequest;
+use App\Http\Resources\UserStatResource;
+use App\Models\Film;
 use App\Models\UserStat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Film;
 use Illuminate\Support\Facades\Storage;
-use Nette\Utils\Random;
-use App\Models\User;
 
 class GameController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function getGameData()
     {
-        $films = Film::inRandomOrder()->limit(5)->get();
+        $films = collect(Film::inRandomOrder()->limit(5)->get());
         $correctFilm = $films->random();
         $correctFilmId = $correctFilm->id;
 
-        foreach ($films as $film) {
+        //TODO: Заменил методы массивов на методы коллекций, спросить мнения наставника
+//        foreach ($films as $film) {
+//            $film->is_correct = ($film->id === $correctFilmId);
+//        }
+
+        $films->each(function ($film) use ($correctFilmId) {
             $film->is_correct = ($film->id === $correctFilmId);
-        }
+        });
 
         return response()->json([
             'films' => $films,
@@ -34,82 +34,64 @@ class GameController extends Controller
 
     public function getFrame(Film $film)
     {
-        $goodFilmFrame = Storage::disk('public')->path($film->path_to_film);
-        return response()->file($goodFilmFrame);
+        $correctFilmFrame = Storage::disk('public')->path($film->path_to_film);
+        return response()->file($correctFilmFrame);
     }
 
-    public function getFilm()
+    //TODO: написать валидацию. К каждой характеристике написать отдельную функцию.
+    public function saveStatistics(EditStatsRequest $request)
     {
-        $lastUser = Film::latest()->first();
-
-        $localPath = Storage::disk('public')->path($lastUser->path_to_film);
-
-        $lastUser = storage_path($lastUser->path_to_film);
-
-        return response()->json([
-            'lastUser' => $lastUser,
-        ]);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function saveStatistics(Request $request)
-    {
+        $data = $request->validated();
         $userId = Auth::user()->id;
 
-        $experience = $request->experience;
-        $winningStreak = $request->winningStreak;
-        $level = $request->level;
+        $experience = $data['experience'];
+        $winning_streak = $data['winning_streak'];
+        $level = $data['level'];
 
-        if($experience !== null) {
+        if ($experience !== null) {
             UserStat::where('user_id', $userId)->update(['experience' => $experience]);
         }
-        if($winningStreak !== null) {
-            UserStat::where('user_id', $userId)->update(['winning_streak' => $winningStreak]);
+        if ($winning_streak !== null) {
+            UserStat::where('user_id', $userId)->update(['winning_streak' => $winning_streak]);
         }
-        if($level !== null) {
+
+        if ($level !== null) {
             UserStat::where('user_id', $userId)->update(['level' => $level]);
         }
 
+
         return response()->json([
             'experience' => $experience,
-            'winningStreak' => $winningStreak,
+            'winning_streak' => $winning_streak,
             'level' => $level,
             'message' => 'ответ пришел'
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function getStatistics(Request $request)
+    //TODO: Использовал ресурсы, спросить мнения наставника
+    public function getStatistics()
     {
-        $userId = Auth::user()->id;
+        $user = Auth::user();
+
+        $userId = $user->id;
 
         $userStats = UserStat::where('user_id', $userId)->first();
 
-        $stats = [
-            'level' => $userStats->level,
-            'winningStreak' => $userStats->winning_streak,
-            'experience' => $userStats->experience,
-        ];
-        return response()->json($stats);
+        return response()->json([
+            'message' => 'Statistics received',
+            'stats' => new UserStatResource($userStats)
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function removeStats(Request $request)
     {
-        //
-    }
+        $userId = Auth::user()->id;
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        UserStat::where('user_id', $userId)->update([
+            'experience' => 0,
+            'winning_streak' => 0,
+            'level' => 0
+        ]);
+
     }
 }

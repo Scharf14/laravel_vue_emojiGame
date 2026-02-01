@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\AuthUserRequest;
 use App\Http\Requests\StoreAvatarRequest;
 use App\Models\Avatar;
 use App\Models\User;
@@ -12,23 +11,37 @@ use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
-    public function setAvatar(StoreAvatarRequest $request)
+    //TODO: Разделил функцию на 2, спросить мнения наставника
+    // TODO: Комментарий: Была удалена одна функция, которая и сохраняла с storage и загружала в бд. Нет уверенности на счет 'avatars/'
+    public function uploadAvatar(StoreAvatarRequest $request)
     {
-        //сохраняем в хранилище
+        $data = $request->validated();
+        $file = $request->file('path_to_avatar');
+
+        $user = Auth::user();
+        $userID = $user->id;
+
+        $path = 'avatars/' . $file->getClientOriginalName();
+
+        Avatar::query()->create([
+            'path_to_avatar' => $path,
+            'user_id' => $userID
+        ]);
+
+        return response()->json([
+            'path_to_avatar' => $path,
+        ]);
+    }
+
+    public function storeAvatar(StoreAvatarRequest $request)
+    {
         $data = $request->validated();
         $file = $request->file('path_to_avatar');
         $filePath = $file->storeAs('avatars', $file->getClientOriginalName(), 'public');
 
-        //создаем запись в бд
-        $user = Auth::user();
-        $userId = $user->id;
-        $avatar = Avatar::create([
-            'user_id' => $user->id,
-            'path_to_avatar' => $filePath
-        ]);
-
         return response()->json([
-            'filePath' => $filePath,
+            'file' => $file,
+            'filePath' => $filePath
         ]);
     }
 

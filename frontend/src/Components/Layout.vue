@@ -9,9 +9,9 @@ const router = useRouter();
 const avatarStore = useAvatarStore()
 const statStore = useGameStatStore()
 
-const computedLevel = computed(() => {
-  return Math.floor(statStore.stats.experience / 1000)
-})
+// const computedLevel = computed(() => {
+//   return Math.floor(statStore.stats.experience / 1000)
+// })
 
 function logout() {
   console.log('1. Начало logout')
@@ -40,7 +40,7 @@ function logout() {
 
 onMounted(() => {
   statStore.getStats()
-  avatarStore.getAvatar() 
+  avatarStore.getAvatar()
 })
 </script>
 
@@ -63,12 +63,12 @@ onMounted(() => {
               <router-link to="/authorization" class="router-link">logout</router-link>
             </li>
             <li>
-              <router-link to="/game" class="router-link">Play</router-link>
+              <router-link to="/" class="router-link">Play</router-link>
             </li>
             <li>
-              <div class="exp"> Winning streak: {{ statStore.stats.winningStreak }}</div>
+              <div class="exp"> Winning streak: {{ statStore.stats.winning_streak }}</div>
               <br>
-              <div class="exp"> Level: {{ computedLevel }}</div>
+              <div class="exp"> Level: {{ statStore.stats.level }}</div>
             </li>
             <li>
               <router-link to="/profile"><img :src="avatarStore.avatar"></router-link>
@@ -89,21 +89,24 @@ onMounted(() => {
 }
 
 .layout {
-  background: linear-gradient(135deg, cadetblue 0%, #5f9ea0 100%);
-  color: white;
+  background: #2d2e33;
+  color: #f2e3cc;
   text-align: center;
+  width: 50%;
+  margin: 0 auto;
+  border: 2px solid #f2e3cc;
 }
 
 a, .router-link {
   text-decoration: none;
-  color: white;
+  color: #f2e3cc;
 }
 
 ul {
   list-style: none;
-  background: #68904D;
+  background: #2d2e33;
   display: flex;
-  justify-content: end;
+  justify-content: center;
 }
 
 li {
@@ -114,13 +117,7 @@ img {
   width: 80px;
   height: 90px; /* фиксированная высота */
   object-fit: cover;
-}
-
-.exp {
-  text-align: left;
-}
-
-.lvl {
-  text-align: left;
+  border: 3px solid #f2e3cc;
+  border-radius: 10px;
 }
 </style>

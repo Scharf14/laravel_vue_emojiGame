@@ -17,7 +17,7 @@ function login() {
         localStorage.setItem('stat', JSON.stringify(response.data.stat))
         localStorage.setItem('user', JSON.stringify(response.data.user))
         localStorage.setItem('token', response.data.token)
-        router.push('/game')
+        router.push('/')
       })
       .catch(e => {
         console.log(e)
@@ -27,8 +27,12 @@ function login() {
 </script>
 
 <template>
+
   <div class="login-container">
     <div class="login-form">
+      <div class="title">
+        Sign in
+      </div>
       <div class="input-group">
         <input
             v-model="authUser.email"
@@ -55,8 +59,9 @@ function login() {
 </template>
 
 <style scoped>
+
 .login-container {
-  min-height: 100vh;
+  margin-top: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,7 +69,7 @@ function login() {
 }
 
 .login-form {
-  background: white;
+  background: #2d2e33;
   padding: 2rem;
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
@@ -100,9 +105,9 @@ function login() {
 
 .login-button {
   width: 100%;
-  background: #EE9B01;
+  background: #2d2e33;
   color: white;
-  border: none;
+  border: 1px solid #f2e3cc;
   padding: 0.875rem;
   border-radius: 8px;
   font-size: 1rem;
@@ -111,12 +116,14 @@ function login() {
   transition: all 0.3s ease;
 }
 
-.login-button:hover {
-  background: #5a6fd8;
-  transform: translateY(-1px);
+.title {
+  text-align: center;
+  color: #f2e3cc;
+  margin-bottom: 2rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+
+
 }
 
-.login-button:active {
-  transform: translateY(0);
-}
 </style>
