@@ -22,9 +22,9 @@ class EditStatsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'level' => ['integer', 'nullable'],
-            'winning_streak' => ['integer', 'nullable'],
-            'experience' => ['integer', 'nullable']
+            'level' => ['sometimes', 'required', 'numeric'],
+            'winning_streak' => ['sometimes', 'required', 'numeric'],
+            'experience' => ['sometimes','required', 'numeric']
         ];
     }
 }

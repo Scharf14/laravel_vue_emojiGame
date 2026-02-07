@@ -1,5 +1,5 @@
 <script setup>
-import {useRouter} from 'vue-router';
+import {useRoute, useRouter} from 'vue-router';
 import {reactive} from "vue";
 import apiClient from "../../utils/api.js";
 
@@ -9,6 +9,7 @@ const authUser = reactive({
 })
 
 const router = useRouter()
+const route = useRoute()
 
 
 function login() {
@@ -23,6 +24,7 @@ function login() {
         console.log(e)
       })
 }
+
 
 </script>
 

@@ -1,7 +1,7 @@
 <script setup>
 import apiClient from "@/utils/api.js";
 import {useRouter} from 'vue-router';
-import {computed, onMounted, reactive, ref} from "vue";
+import {onMounted} from "vue";
 import {useGameStatStore} from "../../stores/GameStatistics.js";
 import {useAvatarStore} from "../../stores/AvatarProfile.js";
 
@@ -9,23 +9,12 @@ const router = useRouter();
 const avatarStore = useAvatarStore()
 const statStore = useGameStatStore()
 
-// const computedLevel = computed(() => {
-//   return Math.floor(statStore.stats.experience / 1000)
-// })
-
 function logout() {
-  console.log('1. Начало logout')
-  console.log('2. Токен в localStorage:', localStorage.getItem('token'))
-
   apiClient.post('/auth/logout')
       .then(response => {
-        console.log('3. Ответ от сервера:', response.status, response.data)
-
         localStorage.removeItem('token')
         localStorage.removeItem('user')
         localStorage.removeItem('stat')
-
-        console.log('4. После удаления, токен:', localStorage.getItem('token'))
 
         router.push('/authorization')
       })

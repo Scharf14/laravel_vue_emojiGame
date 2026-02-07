@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
-    //TODO: Разделил функцию на 2, спросить мнения наставника
-    // TODO: Комментарий: Была удалена одна функция, которая и сохраняла с storage и загружала в бд. Нет уверенности на счет 'avatars/'
+    const string AVATARS_DIR = 'avatars/';
+
     public function uploadAvatar(StoreAvatarRequest $request)
     {
         $data = $request->validated();
@@ -21,7 +21,7 @@ class ProfileController extends Controller
         $user = Auth::user();
         $userID = $user->id;
 
-        $path = 'avatars/' . $file->getClientOriginalName();
+        $path = self::AVATARS_DIR . $file->getClientOriginalName();
 
         Avatar::query()->create([
             'path_to_avatar' => $path,

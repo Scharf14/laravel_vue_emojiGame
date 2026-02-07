@@ -1,22 +1,43 @@
-import {createWebHistory, createRouter} from "vue-router";
+import {createRouter, createWebHistory} from "vue-router";
 import GameView from "@/Components/Pages/GamePage.vue";
 import RegistrationView from "@/Components/Pages/RegistrationPage.vue";
 import AuthorizationView from "@/Components/Pages/AuthorizationPage.vue";
-import StartScreen from "@/Components/Pages/StartScreenPage.vue";
 import UserDataView from "@/Components/Pages/UserDataPage.vue";
 import AdminPanel from "@/Components/Pages/AdminPanelPage.vue";
+import {useAuthStore} from "../stores/authStore.js";
+
 
 const routes = [
-    // {path: '/', component: StartScreen},
-    {path: '/', component: GameView},
-    {path: '/registration', component: RegistrationView},
-    {path: '/authorization', component: AuthorizationView},
-    {path: '/profile', component: UserDataView},
-    {path: '/admin', component: AdminPanel},
+    {path: '/', component: GameView, name: 'root'},
+    {path: '/registration', component: RegistrationView, name: 'register'},
+    {path: '/authorization', component: AuthorizationView, name: 'login'},
+    {path: '/profile', component: UserDataView, name: 'profile'},
+    {path: '/admin', component: AdminPanel, name: 'admin'},
 ]
 
 const router = createRouter({
     history: createWebHistory(),
     routes,
 })
+
+router.beforeEach((to, from) => {
+    const authStore = useAuthStore()
+
+    if (to.name === 'login') {
+        return true
+    }
+
+    if (shouldRedirectToLogin(authStore)) {
+        return {name: 'login'}
+    }
+
+})
+
+function shouldRedirectToLogin(authStore) {
+    const isAuthenticated = authStore.checkAuth()
+
+    return !isAuthenticated
+}
+
+
 export default router

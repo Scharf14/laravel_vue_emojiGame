@@ -1,11 +1,11 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EditStatsRequest;
 use App\Http\Resources\UserStatResource;
 use App\Models\Film;
 use App\Models\UserStat;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -16,19 +16,10 @@ class GameController extends Controller
     {
         $films = collect(Film::inRandomOrder()->limit(5)->get());
         $correctFilm = $films->random();
-        $correctFilmId = $correctFilm->id;
-
-        //TODO: Заменил методы массивов на методы коллекций, спросить мнения наставника
-//        foreach ($films as $film) {
-//            $film->is_correct = ($film->id === $correctFilmId);
-//        }
-
-        $films->each(function ($film) use ($correctFilmId) {
-            $film->is_correct = ($film->id === $correctFilmId);
-        });
 
         return response()->json([
             'films' => $films,
+            'correctFilm' => $correctFilm
         ]);
     }
 
@@ -38,56 +29,61 @@ class GameController extends Controller
         return response()->file($correctFilmFrame);
     }
 
-    //TODO: написать валидацию. К каждой характеристике написать отдельную функцию.
-    public function saveStatistics(EditStatsRequest $request)
+    public function saveExperience(EditStatsRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $userId = Auth::user()->id;
-
-        $experience = $data['experience'];
-        $winning_streak = $data['winning_streak'];
-        $level = $data['level'];
-
-        if ($experience !== null) {
-            UserStat::where('user_id', $userId)->update(['experience' => $experience]);
-        }
-        if ($winning_streak !== null) {
-            UserStat::where('user_id', $userId)->update(['winning_streak' => $winning_streak]);
-        }
-
-        if ($level !== null) {
-            UserStat::where('user_id', $userId)->update(['level' => $level]);
-        }
-
+        $user = Auth::user();
+        $experience = (int)$data['experience'];
+        UserStat::query()->where('user_id', $user->id)->update(['experience' => $experience]);
 
         return response()->json([
-            'experience' => $experience,
-            'winning_streak' => $winning_streak,
-            'level' => $level,
-            'message' => 'ответ пришел'
+            'experience' => $experience
+        ]);
+    }
+    public function saveStreak(EditStatsRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        $user = Auth::user();
+        $winning_streak = $data['winning_streak'];
+
+        UserStat::query()->where('user_id', $user->id)->update(['winning_streak' => $winning_streak]);
+
+        return response()->json([
+            'winning_streak' => $winning_streak
+        ]);
+    }
+    public function saveLevel(EditStatsRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        $user = Auth::user();
+        $level = ceil((int)$data['experience'] / 1000);
+
+        UserStat::query()->where('user_id', $user->id)->update(['level' => $level]);
+
+        return response()->json([
+            'level' => $level
         ]);
     }
 
-    //TODO: Использовал ресурсы, спросить мнения наставника
-    public function getStatistics()
+    //TODO: Указывать тип возвращаемых и принимаемых данных
+    public function getStatistics():JsonResponse
     {
         $user = Auth::user();
 
         $userId = $user->id;
 
-        $userStats = UserStat::where('user_id', $userId)->first();
+        $userStats = UserStat::query()->where('user_id', $userId)->first();
 
         return response()->json([
             'message' => 'Statistics received',
             'stats' => new UserStatResource($userStats)
         ]);
     }
-
     public function removeStats(Request $request)
     {
         $userId = Auth::user()->id;
 
-        UserStat::where('user_id', $userId)->update([
+        UserStat::query()->where('user_id', $userId)->update([
             'experience' => 0,
             'winning_streak' => 0,
             'level' => 0

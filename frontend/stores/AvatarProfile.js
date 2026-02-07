@@ -17,6 +17,7 @@ export const useAvatarStore = defineStore('avatar', () => {
             })
             .catch(e => {
                 console.log('loadAvatar', e)
+                avatar.value = ''
             })
     }
 

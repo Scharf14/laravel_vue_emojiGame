@@ -1,13 +1,13 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FilmsController;
+use App\Http\Controllers\GameController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\EnsureTokenValid;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\GameController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\AuthController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -25,7 +25,6 @@ Route::prefix('/profile')
     ->controller(ProfileController::class)
     ->middleware(EnsureTokenValid::class)
     ->group(function () {
-//        Route::post('/avatar/store', 'setAvatar');
         Route::post('/avatar/upload', 'uploadAvatar');
         Route::post('/avatar/store', 'storeAvatar');
         Route::get('/avatar/show', 'getAvatar');
@@ -40,6 +39,9 @@ Route::prefix('/game')
         Route::get('/film', 'getFilm');
         Route::get('/statistics/me', 'getStatistics');
         Route::post('/statistics/save', 'saveStatistics');
+        Route::post('/statistics/save/experience', 'saveExperience');
+        Route::post('/statistics/save/level', 'saveLevel');
+        Route::post('/statistics/save/streak', 'saveStreak');
         Route::post('/statistics/remove', 'removeStats');
     });
 

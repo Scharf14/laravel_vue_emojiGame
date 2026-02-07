@@ -17,17 +17,18 @@ class AdminController extends Controller
         $filePath = $file->storeAs('films', $file->getClientOriginalName(), 'public');
         $film = Film::query()->create([
             //TODO: исправить на валидированные данные
-            'name' => $request->name,
-            'difficult_id' => $request->difficult_id,
+            'name' => $data['name'],
+            'difficult_id' => $data['difficult_id'],
             'path_to_film' => $filePath
         ]);
 
         return response()->json([
-            'film' => $film,
+            'film' => $film
         ]);
     }
 
-    public function xlsx(XLSXFileRequest $request) {
+    public function xlsx(XLSXFileRequest $request)
+    {
 
         $data = $request->validated();
         $file = $data['file'];
@@ -36,7 +37,7 @@ class AdminController extends Controller
         $xlsx = SimpleXLSX::parse($filePath);
 
         return response()->json([
-            'films'=> $xlsx->rows()
+            'films' => $xlsx->rows()
         ]);
     }
 }

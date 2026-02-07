@@ -1,5 +1,5 @@
 <script setup>
-import {computed, onMounted, reactive, ref} from 'vue'
+import {onMounted, reactive, ref} from 'vue'
 import Level from '../Level.vue'
 import WinningStreak from '../Experience.vue';
 import AnswerOptions from '../AnswerOptions.vue';
@@ -7,6 +7,7 @@ import Layout from '../Layout.vue';
 import Emoji from '../Image.vue';
 import apiClient from "@/utils/api.js";
 import {useGameStatStore} from "../../../stores/GameStatistics.js";
+import {useAvatarStore} from "../../../stores/AvatarProfile.js";
 
 const films = ref()
 const imageUrl = ref(null)
@@ -15,12 +16,8 @@ const rightAnswer = ref(null)
 const storage = useGameStatStore()
 const difficultiesId = ref()
 
-const computedLevel = computed(() => {
-  return Math.floor(stats.experience / 1000)
-})
-
 const stats = reactive({
-  level: computedLevel,
+  level: storage.stats.level,
   winning_streak: storage.stats.winning_streak,
   experience: storage.stats.experience
 })
@@ -43,7 +40,7 @@ function getGameData() {
   apiClient.get('/game/data')
       .then(response => {
         films.value = response.data.films.map(film => film.name)
-        rightId.value = response.data.films.find(film => film.is_correct === true).id
+        rightId.value = response.data.correctFilm.id
         rightAnswer.value = response.data.films.find(film => film.id === rightId.value).name
         difficultiesId.value = response.data.films.find(film => film.id === rightId.value).difficult_id
         getFrame(rightId.value)
@@ -70,18 +67,45 @@ function getFrame(rightId) {
 
 
 function saveData() {
-  apiClient.post('/game/statistics/save', stats)
+  saveExperience()
+  saveLevel()
+  saveStreak()
+}
+
+function saveExperience() {
+  apiClient.post('/game/statistics/save/experience', {
+    experience: stats.experience
+  })
       .then(response => {
         stats.experience = response.data.experience
-        stats.winning_streak = response.data.winning_streak
       })
       .catch(error => {
-        console.log('saveData:', error)
+        console.log('saveExp:', error)
       })
 }
 
-function showData() {
-  console.log(stats.experience, stats.winning_streak, stats.level, storage.stats.experience)
+function saveLevel() {
+  apiClient.post('/game/statistics/save/level', {
+    experience: stats.experience
+  })
+      .then(response => {
+        stats.level = response.data.level
+      })
+      .catch(error => {
+        console.log('saveLevel:', error)
+      })
+}
+
+function saveStreak() {
+  apiClient.post('/game/statistics/save/streak', {
+    winning_streak: stats.winning_streak
+  })
+      .then(response => {
+        stats.winning_streak = response.data.winning_streak
+      })
+      .catch(error => {
+        console.log('saveStreak:', error)
+      })
 }
 
 function getStatistics() {
@@ -125,8 +149,9 @@ function answer(film) {
 
 function removeStats() {
   apiClient.post('/game/statistics/remove')
-  stats.winning_streak = 0
-  stats.experience = 0
+  storage.stats.winning_streak = 0
+  storage.stats.experience = 0
+  storage.stats.level = 0
 }
 
 onMounted(() => {
@@ -141,7 +166,7 @@ onMounted(() => {
     >
       <div class="game-container">
 
-        <Level :level="computedLevel"/>
+        <Level :level="storage.stats.level"/>
 
         <WinningStreak class="component-card experience"/>
 
