@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EditStatsRequest;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 
 class GameController extends Controller
 {
-    public function getGameData()
+    public function getGameData(): JsonResponse
     {
         $films = collect(Film::inRandomOrder()->limit(5)->get());
         $correctFilm = $films->random();
@@ -27,6 +28,14 @@ class GameController extends Controller
     {
         $correctFilmFrame = Storage::disk('public')->path($film->path_to_film);
         return response()->file($correctFilmFrame);
+
+    }
+
+    public function getMovieDescription(Film $film)
+    {
+        $description = $film->short_description;
+
+        return response()->json($description);
     }
 
     public function saveExperience(EditStatsRequest $request): JsonResponse
@@ -40,6 +49,7 @@ class GameController extends Controller
             'experience' => $experience
         ]);
     }
+
     public function saveStreak(EditStatsRequest $request): JsonResponse
     {
         $data = $request->validated();
@@ -52,6 +62,7 @@ class GameController extends Controller
             'winning_streak' => $winning_streak
         ]);
     }
+
     public function saveLevel(EditStatsRequest $request): JsonResponse
     {
         $data = $request->validated();
@@ -66,7 +77,7 @@ class GameController extends Controller
     }
 
     //TODO: Указывать тип возвращаемых и принимаемых данных
-    public function getStatistics():JsonResponse
+    public function getStatistics(): JsonResponse
     {
         $user = Auth::user();
 
@@ -79,7 +90,8 @@ class GameController extends Controller
             'stats' => new UserStatResource($userStats)
         ]);
     }
-    public function removeStats(Request $request)
+
+    public function removeStats(Request $request): void
     {
         $userId = Auth::user()->id;
 

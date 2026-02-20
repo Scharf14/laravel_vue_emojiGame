@@ -38,11 +38,11 @@ class AuthController extends Controller
 
     public function login(AuthUserRequest $request)
     {
-        $credentials = $request->validated();
+        $data = $request->validated();
 
-        $user = User::where('email', $credentials['email'])->first();
+        $user = User::where('email', $data['email'])->first();
 
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+        if (!$user || !Hash::check($data['password'], $user->password)) {
             return response()->json([
                 'message' => 'the user does not exist'
             ], 404);

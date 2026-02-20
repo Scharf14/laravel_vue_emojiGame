@@ -7,7 +7,7 @@ const props = defineProps({
   films: Array
 })
 
-const emit = defineEmits(['film','remove'])
+const emit = defineEmits(['film', 'remove'])
 
 function answer(film) {
   emit('film', film)
@@ -116,6 +116,4 @@ const cinema = ref()
   outline: 2px solid #EE9B01;
   outline-offset: 2px;
 }
-
-
 </style>

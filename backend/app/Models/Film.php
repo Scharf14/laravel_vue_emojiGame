@@ -16,6 +16,5 @@ class Film extends Model
         'rating',
         'genre',
         'country',
-        'original_name'
     ];
 }

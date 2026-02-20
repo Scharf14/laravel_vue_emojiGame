@@ -1,16 +1,19 @@
 <script setup>
 import {onMounted, reactive, ref} from 'vue'
 import Level from '../Level.vue'
-import WinningStreak from '../Experience.vue';
 import AnswerOptions from '../AnswerOptions.vue';
 import Layout from '../Layout.vue';
-import Emoji from '../Image.vue';
+import Image from '../MoviePanel.vue';
 import apiClient from "@/utils/api.js";
 import {useGameStatStore} from "../../../stores/GameStatistics.js";
-import {useAvatarStore} from "../../../stores/AvatarProfile.js";
+import Experience from "@/Components/Experience.vue";
+import MoviePanel from "@/Components/MoviePanel.vue";
 
 const films = ref()
-const imageUrl = ref(null)
+const imageUrl = reactive({
+  value: null,
+  isLoading: false
+})
 const rightId = ref()
 const rightAnswer = ref(null)
 const storage = useGameStatStore()
@@ -35,7 +38,6 @@ const rewardLimits = {
   3: 200
 }
 
-
 function getGameData() {
   apiClient.get('/game/data')
       .then(response => {
@@ -51,6 +53,7 @@ function getGameData() {
 }
 
 function getFrame(rightId) {
+  imageUrl.isLoading = true
   apiClient.get('/game/frame/' + rightId, {
     responseType: 'blob',
     headers: {
@@ -59,12 +62,17 @@ function getFrame(rightId) {
   })
       .then(response => {
         imageUrl.value = URL.createObjectURL(response.data)
+        console.log(response.data)
       })
       .catch(error => {
         console.log(error)
       })
+
 }
 
+function isLoadingMoviePanel() {
+  imageUrl.isLoading = false
+}
 
 function saveData() {
   saveExperience()
@@ -168,9 +176,9 @@ onMounted(() => {
 
         <Level :level="storage.stats.level"/>
 
-        <WinningStreak class="component-card experience"/>
+        <Experience class="component-card experience"/>
 
-        <Emoji class="component-card emoji-container" :imageUrl="imageUrl"/>
+        <MoviePanel class="component-card emoji-container" :imageUrl @isLoading="isLoadingMoviePanel"/>
 
         <AnswerOptions
             class="component-card answer-options"
@@ -195,46 +203,11 @@ body {
   background: #121524;
 }
 
-.game-container {
-
-}
-
-/* Общий стиль для всех компонентов */
 .component-card {
   background: white;
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 20px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-
-}
-
-/* Состояния для правильных/неправильных ответов */
-.correct {
-  border: 3px solid #68904D;
-  background: #f0f9f0;
-}
-
-.incorrect {
-  border: 3px solid #dc3545;
-  background: #fdf2f2;
-}
-
-.feedback {
-  text-align: center;
-  padding: 10px;
-  margin-top: 10px;
-  border-radius: 6px;
-  font-weight: bold;
-}
-
-.feedback.correct {
-  color: #68904D;
-  background: #f0f9f0;
-}
-
-.feedback.incorrect {
-  color: #dc3545;
-  background: #fdf2f2;
 }
 </style>

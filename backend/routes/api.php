@@ -36,6 +36,7 @@ Route::prefix('/game')
     ->group(function () {
         Route::get('/data', 'getGameData');
         Route::get('/frame/{film}', 'getFrame');
+//        Route::get('/description/{film}', 'getMovieDescription');
         Route::get('/film', 'getFilm');
         Route::get('/statistics/me', 'getStatistics');
         Route::post('/statistics/save', 'saveStatistics');
@@ -51,6 +52,17 @@ Route::prefix('/admin')
         Route::post('/film', 'film');
         Route::post('/xlsx', 'xlsx');
     });
+
+class ServiceFile
+{
+    public function sayHello() {
+        var_dump('Hello World');
+    }
+}
+
+Route::get('/check', function (ServiceFile $service) {
+    $service->sayHello();
+});
 
 
 

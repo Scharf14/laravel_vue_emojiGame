@@ -33,8 +33,9 @@ function addMovie() {
 
 function addXLSX() {
   const data = new FormData()
-
-  data.append('file', xlsxInput.value)
+  console.log(xlsxInput.value)
+  const file = xlsxInput.value
+  data.append('file', file)
 
   apiClient.post('/admin/xlsx', data, {
     headers: {
@@ -102,7 +103,7 @@ function saveSelectXLSX(e) {
         <div v-if="showMovieForm" class="movie-form">
           <h3 class="form-title">Add new film</h3>
 
-          <form class="admin-form" @submit.prevent="addMovie">
+          <form class="admin-form">
             <div class="input-group">
               <label class="label">Name film</label>
               <input
@@ -133,7 +134,7 @@ function saveSelectXLSX(e) {
                   required>
             </div>
             <div class="form-buttons">
-              <button type="submit" class="admin-button primary">Add film</button>
+              <button type="submit" class="admin-button primary" @click="addMovie">Add film</button>
               <button
                   @click="cancelAddMovie"
                   class="admin-button secondary">Cancel

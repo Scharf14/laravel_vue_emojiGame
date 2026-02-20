@@ -54,21 +54,14 @@ function uploadAvatar() {
       })
 }
 
-function callAvatarMethods() {
-  storeAvatar();
-  uploadAvatar()
-}
-
 onMounted(() => {
   avatarStore.getAvatar()
 })
 
-function handleFileUpload(event) {
-  avatarStore.avatar = event.target.files[0]
-}
-
-function showLog() {
-  console.log('hello world')
+function sendAvatar(event) {
+  avatarStore.avatar = event.target.files[0];
+  storeAvatar();
+  uploadAvatar();
 }
 
 </script>
@@ -89,19 +82,15 @@ function showLog() {
           <div class="data-name">Name: {{ profile.name }}</div>
           <div class="data-email">Mail: {{ profile.email }}</div>
           <div class="send-data-avatar">
-            <input type="file" id="avatar-input" @change="handleFileUpload">
+            <input type="file" id="avatar-input" @change="sendAvatar">
             <label for="avatar-input" class="custom-file-btn">Take avatar</label>
-            <button type="submit" class="submit-btn" @click="callAvatarMethods">Change</button>
-          </div>
-          <div class="change-name">
-            <button class="custom-file-btn" @click="showLog">Change name</button>
           </div>
         </div>
       </div>
       <div class="game-data">
         <div class="game-item">Experience: {{ statStore.stats.experience }}</div>
-        <div class="game-item">Level: {{ computedLevel }}</div>
-        <div class="game-item">Winning streak: {{ statStore.stats.winningStreak }}</div>
+        <div class="game-item">Level: {{ statStore.stats.level }}</div>
+        <div class="game-item">Winning streak: {{ statStore.stats.winning_streak }}</div>
       </div>
     </div>
   </Layout>

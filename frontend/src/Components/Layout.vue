@@ -60,7 +60,9 @@ onMounted(() => {
               <div class="exp"> Level: {{ statStore.stats.level }}</div>
             </li>
             <li>
-              <router-link to="/profile"><img :src="avatarStore.avatar"></router-link>
+              <router-link to="/profile">
+                <img :src="avatarStore.avatar">
+              </router-link>
             </li>
           </ul>
         </nav>
