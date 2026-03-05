@@ -16,16 +16,16 @@ class EnsureTokenValid
         $token = $request->header('Authorization');
         if ($token === null) {
             return response()->json([
-                'message' => 'Your token is invalid(token===null)'
+                'message' => 'Your token is missing'
             ], 401);
         }
-        $user = User::where('token', $token)->first();
+        $user = User::query()->where('token', $token)->first();
           if ($user) {
             Auth::login($user);
             return $next($request);
         }
         return response()->json([
-            'message' => 'Your token is invalid(!$user)'
+            'message' => 'There is no user with such a token.'
         ], 401);
 
     }

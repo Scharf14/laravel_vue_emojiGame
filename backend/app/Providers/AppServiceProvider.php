@@ -2,9 +2,10 @@
 
 namespace App\Providers;
 
+use App\Http\Interfaces\CreateTokenInterface;
 use App\Http\Interfaces\KinopoiskApiServiceInterface;
-use App\Http\Services\KinopoiskApiService;
-use Illuminate\Http\Resources\Json\JsonResource;
+use App\Services\KinopoiskApiService;
+use App\Services\TokenServices\UuidTokenService;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -15,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(KinopoiskApiServiceInterface::class, KinopoiskApiService::class);
+        $this->app->bind(CreateTokenInterface::class, UuidTokenService::class);
     }
 
     /**

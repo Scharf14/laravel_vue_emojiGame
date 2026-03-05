@@ -15,13 +15,13 @@ const route = useRoute()
 function login() {
   apiClient.post('/auth/login', authUser)
       .then(response => {
-        localStorage.setItem('stat', JSON.stringify(response.data.stat))
         localStorage.setItem('user', JSON.stringify(response.data.user))
         localStorage.setItem('token', response.data.token)
         router.push('/')
       })
-      .catch(e => {
-        console.log(e)
+      .catch(error => {
+        console.log(error)
+        alert(error.response.data.message)
       })
 }
 
@@ -56,6 +56,11 @@ function login() {
       <button @click="login" type="button" class="login-button">
         Login
       </button>
+      <div class="sign-account">
+        <label class="sign"> New to my game?
+          <router-link to="/registration" class="router-link">Create an account</router-link>
+        </label>
+      </div>
     </div>
   </div>
 </template>
@@ -68,6 +73,20 @@ function login() {
   align-items: center;
   justify-content: center;
   padding: 20px;
+}
+
+.sign-account {
+  display: flex;
+  justify-content: center;;
+  margin-top: 20px;
+}
+.sign {
+  color: #f2e3cc;
+}
+
+.sign .router-link {
+  color: #79e8f8;
+  text-decoration: none;
 }
 
 .login-form {

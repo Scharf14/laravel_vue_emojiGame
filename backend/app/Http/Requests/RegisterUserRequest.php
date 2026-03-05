@@ -23,7 +23,7 @@ class RegisterUserRequest extends FormRequest
     {
         return [
             'name' => ['string', 'required'],
-            'email' => ['email', 'unique:users,email', 'required'],
+            'email' => ['email', 'required'],
             'password' => ['string','required']
         ];
     }

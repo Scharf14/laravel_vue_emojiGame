@@ -3,7 +3,6 @@ import {onMounted, reactive, ref} from 'vue'
 import Level from '../Level.vue'
 import AnswerOptions from '../AnswerOptions.vue';
 import Layout from '../Layout.vue';
-import Image from '../MoviePanel.vue';
 import apiClient from "@/utils/api.js";
 import {useGameStatStore} from "../../../stores/GameStatistics.js";
 import Experience from "@/Components/Experience.vue";

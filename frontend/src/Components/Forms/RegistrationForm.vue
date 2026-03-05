@@ -14,13 +14,13 @@ const router = useRouter()
 function register() {
   apiClient.post('/auth/register', newUser)
       .then(response => {
-        localStorage.setItem('stat', JSON.stringify(response.data.stat))
-        localStorage.setItem('user', JSON.stringify(response.data.user))
         localStorage.setItem('token', response.data.token)
+        localStorage.setItem('user', JSON.stringify(response.data.user))
         router.push('/')
       })
-      .catch(e =>{
-        console.log(e)
+      .catch(error => {
+        console.log(error)
+        alert(error.response.data.message)
       })
 }
 
@@ -67,6 +67,14 @@ function register() {
         <button @click="register" type="button" class="register-button">
           Register
         </button>
+        <div class="create-account">
+          <label class="sign">
+            Already have an account?
+            <router-link to="/authorization" class="router-link">Sign in -></router-link>
+          </label>
+        </div>
+
+
       </form>
     </div>
   </div>
@@ -79,6 +87,21 @@ function register() {
   align-items: center;
   justify-content: center;
   padding: 20px;
+}
+
+.create-account {
+  display: flex;
+  justify-content: center;;
+}
+
+.sign {
+  color: #f2e3cc;
+  margin-left: 15px;
+}
+
+.sign .router-link {
+  color: #79e8f8;
+  text-decoration: none;
 }
 
 .register-card {

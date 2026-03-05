@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class GameController extends Controller
 {
@@ -24,14 +25,13 @@ class GameController extends Controller
         ]);
     }
 
-    public function getFrame(Film $film)
+    public function getFrame(Film $film): BinaryFileResponse
     {
         $correctFilmFrame = Storage::disk('public')->path($film->path_to_film);
         return response()->file($correctFilmFrame);
-
     }
 
-    public function getMovieDescription(Film $film)
+    public function getMovieDescription(Film $film): JsonResponse
     {
         $description = $film->short_description;
 
@@ -76,7 +76,6 @@ class GameController extends Controller
         ]);
     }
 
-    //TODO: Указывать тип возвращаемых и принимаемых данных
     public function getStatistics(): JsonResponse
     {
         $user = Auth::user();

@@ -16,8 +16,7 @@ export const useAvatarStore = defineStore('avatar', () => {
                 avatar.value = URL.createObjectURL(response.data)
             })
             .catch(e => {
-                console.log('loadAvatar', e)
-                avatar.value = '../public/face.jpeg' //TODO: Отдавать с сервера картинку анонимного пользователя, если у юзера нет изображений в бд
+                console.log(e)
             })
     }
 

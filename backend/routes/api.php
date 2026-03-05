@@ -48,21 +48,12 @@ Route::prefix('/game')
 
 Route::prefix('/admin')
     ->controller(AdminController::class)
+    ->middleware(EnsureTokenValid::class)
     ->group(function () {
         Route::post('/film', 'film');
         Route::post('/xlsx', 'xlsx');
     });
 
-class ServiceFile
-{
-    public function sayHello() {
-        var_dump('Hello World');
-    }
-}
-
-Route::get('/check', function (ServiceFile $service) {
-    $service->sayHello();
-});
 
 
 

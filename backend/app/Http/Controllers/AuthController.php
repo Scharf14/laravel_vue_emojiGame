@@ -4,73 +4,63 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AuthUserRequest;
 use App\Http\Requests\RegisterUserRequest;
+use App\Http\Resources\UserResource;
 use App\Models\User;
-use App\Models\UserStat;
+use App\Services\AuthService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use Illuminate\Http\Response;
 
 class AuthController extends Controller
 {
-    public function register(RegisterUserRequest $request)
-    {
-        $data = $request->validated();
-        $data['password'] = Hash::make($data['password']);
-
-        $user = User::create($data);
-
-        $token = Str::random(10);
-        $user->token = $token;
-
-        $userStat = $user->userStat()->create(['level' => 0, 'experience' => 0, 'winning_streak' => 0]);
-
-        $user->save();
-
-        return response()->json([
-            'stat' => $userStat,
-            'user' => $user,
-            'token' => $token,
-            'message' => 'registration successful'
-        ], 201);
-    }
-
-
-    public function login(AuthUserRequest $request)
+    public function register(RegisterUserRequest $request, AuthService $authService): JsonResponse
     {
         $data = $request->validated();
 
-        $user = User::where('email', $data['email'])->first();
+        $register = $authService->register($data);
 
-        if (!$user || !Hash::check($data['password'], $user->password)) {
+        if ($register->success === true) {
             return response()->json([
-                'message' => 'the user does not exist'
-            ], 404);
+                'user' => new UserResource($register->user),
+                'token' => $register->token,
+            ], 201);
+        } else {
+            return response()->json([
+                'message' => $register->errormessage
+            ], 422);
         }
-
-        $token = Str::random(10);
-        $user->token = $token;
-
-        $userStat = $user->userStat;
-        $user->save();
-        return response()->json([
-            'stat' => $userStat,
-            'user' => $user,
-            'token' => $token,
-            'message' => 'You have logged in successfully.'
-        ]);
     }
 
-    public function logout()
+    public function login(AuthUserRequest $request, AuthService $authService): JsonResponse
     {
-        $user = Auth::user();
+        $data = $request->validated();
 
-        if ($user) {
-            $user->update(['token' => null]);
+        $login = $authService->login($data);
+
+        if ($login->success === true) {
+            return response()->json([
+                'user' => new UserResource($login->user),
+                'token' => $login->token,
+            ], 200);
+        } else {
+            return response()->json([
+                'message' => $login->errormessage
+            ], 400);
+        }
+    }
+
+    public function logout(AuthService $authService): JsonResponse
+    {
+        $logout = $authService->logout();
+
+        if ($logout['flag'] === true) {
+            return response()->json([
+                'message' => $logout['message']
+            ], 200);
         }
 
         return response()->json([
-            'message' => 'you logged out successfully'
+            'message' => $logout['message']
         ]);
     }
 

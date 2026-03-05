@@ -1,10 +1,9 @@
 <?php
 
-namespace App\Http\Services;
+namespace App\Services;
 
 
 use App\Http\Interfaces\KinopoiskApiServiceInterface;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -42,7 +41,8 @@ class KinopoiskApiService implements KinopoiskApiServiceInterface
 
         return $image;
     }
-    //TODO: сомневаюсь на счет того, что функция storageImage должна что либо возвращать. А как назвать эту функцию, если она выполняет 2 действия: возвращает имя файла, а также загружает картинку в хранилище
+
+    //TODO: сомневаюсь на счет того, что функция storageImage должна что либо возвращать
     public function storeAndGetPath($image): string
     {
         $path = 'films/' . Str::random(10) . '.jpg';

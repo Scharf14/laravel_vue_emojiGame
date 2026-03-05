@@ -4,16 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreAvatarRequest;
 use App\Models\Avatar;
-use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProfileController extends Controller
 {
     const string AVATARS_DIR = 'avatars/';
 
-    public function uploadAvatar(StoreAvatarRequest $request)
+    public function uploadAvatar(StoreAvatarRequest $request): JsonResponse
     {
         $data = $request->validated();
         $file = $request->file('path_to_avatar');
@@ -33,7 +34,7 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function storeAvatar(StoreAvatarRequest $request)
+    public function storeAvatar(StoreAvatarRequest $request): JsonResponse
     {
         $data = $request->validated();
         $file = $request->file('path_to_avatar');
@@ -45,11 +46,11 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function getAvatar(Request $request)
+    public function getAvatar(Request $request): BinaryFileResponse
     {
         $userId = Auth::user()->id;
-        $Avatar = Avatar::where('user_id', $userId)->latest()->first();
-        $filepath = Storage::disk('public')->path($Avatar->path_to_avatar);
+        $avatar = Avatar::query()->where('user_id', $userId)->orderBy('created_at', 'desc')->first();
+        $filepath = Storage::disk('public')->path($avatar->path_to_avatar);
         return response()->file($filepath);
     }
 }

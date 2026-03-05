@@ -7,20 +7,15 @@ use App\Http\Requests\StoreFilmRequest;
 use App\Http\Requests\XLSXFileRequest;
 use App\Models\Film;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Js;
-use Illuminate\Support\Str;
 use Shuchkin\SimpleXLSX;
 
 class AdminController extends Controller
 {
-    public function __construct(private KinopoiskApiServiceInterface $apiService)
+    public function __construct(private readonly KinopoiskApiServiceInterface $apiService)
     {
-
     }
 
-    public function film(StoreFilmRequest $request)
+    public function film(StoreFilmRequest $request): JsonResponse
     {
         $data = $request->validated();
         $file = $request->file('path_to_film');
@@ -47,6 +42,7 @@ class AdminController extends Controller
 
         $fields = array_flip(($xlsxCollect->shift()));
         $xlsxCollect->each(fn($item, $key) => $this->createMovieFromItem($item, $fields, $key));
+
 
         return response()->json(['message' => 'Movies uploaded to the database'], 200);
     }

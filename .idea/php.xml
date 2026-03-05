@@ -135,6 +135,9 @@
       <path value="$PROJECT_DIR$/backend/vendor/lcobucci/clock" />
       <path value="$PROJECT_DIR$/backend/vendor/laravel/telescope" />
       <path value="$PROJECT_DIR$/backend/vendor/shuchkin/simplexlsx" />
+      <path value="$PROJECT_DIR$/backend/vendor/php-debugbar/php-debugbar" />
+      <path value="$PROJECT_DIR$/backend/vendor/php-debugbar/symfony-bridge" />
+      <path value="$PROJECT_DIR$/backend/vendor/fruitcake/laravel-debugbar" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.3" />

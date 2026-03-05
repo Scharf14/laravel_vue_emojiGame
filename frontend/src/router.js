@@ -22,22 +22,20 @@ const router = createRouter({
 
 router.beforeEach((to, from) => {
     const authStore = useAuthStore()
+    const publicRoutes = ['login', 'register']
 
-    if (to.name === 'login') {
-        return true
-    }
-
-    if (shouldRedirectToLogin(authStore)) {
-        return {name: 'login'}
+    if (!isAuthenticated(authStore) && !publicRoutes.includes(to.name)) {
+        if (publicRoutes.includes(from.name)) {
+            return false
+        } else return {name: 'register'}
     }
 
 })
 
-function shouldRedirectToLogin(authStore) {
-    const isAuthenticated = authStore.checkAuth()
 
-    return !isAuthenticated
+function isAuthenticated(authStore) {
+    return authStore.checkAuth()
 }
 
-
+//TODO Если нет данных пользователя, изначально отправлять его на страницу регистрации, добавить кнопку на форму регистрации "У вас уже есть аккаунт? Войти"
 export default router

@@ -14,16 +14,10 @@ function logout() {
       .then(response => {
         localStorage.removeItem('token')
         localStorage.removeItem('user')
-        localStorage.removeItem('stat')
-
         router.push('/authorization')
       })
       .catch(error => {
-        console.error('5. Ошибка logout:', {
-          message: error.message,
-          status: error.response?.status,
-          data: error.response?.data
-        })
+        console.log(error)
       })
 }
 
@@ -61,7 +55,8 @@ onMounted(() => {
             </li>
             <li>
               <router-link to="/profile">
-                <img :src="avatarStore.avatar">
+                <img v-if="avatarStore.avatar" :src="avatarStore.avatar">
+                <img v-else src="../../public/cat.png">
               </router-link>
             </li>
           </ul>

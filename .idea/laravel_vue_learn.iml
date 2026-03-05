@@ -124,6 +124,9 @@
       <excludeFolder url="file://$MODULE_DIR$/backend/vendor/tymon/jwt-auth" />
       <excludeFolder url="file://$MODULE_DIR$/backend/vendor/laravel/telescope" />
       <excludeFolder url="file://$MODULE_DIR$/backend/vendor/shuchkin/simplexlsx" />
+      <excludeFolder url="file://$MODULE_DIR$/backend/vendor/fruitcake/laravel-debugbar" />
+      <excludeFolder url="file://$MODULE_DIR$/backend/vendor/php-debugbar/php-debugbar" />
+      <excludeFolder url="file://$MODULE_DIR$/backend/vendor/php-debugbar/symfony-bridge" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
