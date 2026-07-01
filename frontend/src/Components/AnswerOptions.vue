@@ -6,9 +6,7 @@ import {useGameStatStore} from "../../stores/GameStatistics.js";
 const props = defineProps({
   films: Array
 })
-
 const emit = defineEmits(['film', 'remove'])
-
 function answer(film) {
   emit('film', film)
 }
@@ -30,7 +28,7 @@ const cinema = ref()
             v-for="film in films"
             @click="answer(film)"
         >
-          {{ film }}
+          {{ film.name }}
         </button>
       </div>
       <button class="get-films-api" @click="removeStats">REMOVESTATS</button>

@@ -6,10 +6,16 @@ import AdminPanel from "@/Components/AdminPanel.vue";
 
 <template>
   <Layout>
-    <AdminPanel/>
+    <div class="admin-wrapper">
+      <AdminPanel/>
+    </div>
   </Layout>
 </template>
 
 <style scoped>
-
+.admin-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 140px;
+}
 </style>

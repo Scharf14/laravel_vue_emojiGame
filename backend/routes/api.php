@@ -2,9 +2,10 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\FilmsController;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\GuessController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StatsController;
 use App\Http\Middleware\EnsureTokenValid;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -36,14 +37,18 @@ Route::prefix('/game')
     ->group(function () {
         Route::get('/data', 'getGameData');
         Route::get('/frame/{film}', 'getFrame');
-//        Route::get('/description/{film}', 'getMovieDescription');
         Route::get('/film', 'getFilm');
-        Route::get('/statistics/me', 'getStatistics');
-        Route::post('/statistics/save', 'saveStatistics');
-        Route::post('/statistics/save/experience', 'saveExperience');
-        Route::post('/statistics/save/level', 'saveLevel');
-        Route::post('/statistics/save/streak', 'saveStreak');
-        Route::post('/statistics/remove', 'removeStats');
+    });
+
+Route::prefix('/stats')
+    ->controller(StatsController::class)
+    ->middleware(EnsureTokenValid::class)
+    ->group(function () {
+        Route::get('/me', 'getStatistics');
+        Route::post('/reset', 'resetStats');
+        Route::post('/save/exp', 'saveExp');
+        Route::post('/save/streak', 'saveStreak');
+        Route::post('/save/level', 'saveLevel');
     });
 
 Route::prefix('/admin')
@@ -51,12 +56,17 @@ Route::prefix('/admin')
     ->middleware(EnsureTokenValid::class)
     ->group(function () {
         Route::post('/film', 'film');
-        Route::post('/xlsx', 'xlsx');
+        Route::post('/excel', 'excel');
+        Route::get('/users', )
     });
 
 
-
-
+Route::prefix('/metric')
+    ->controller(GuessController::class)
+    ->middleware(EnsureTokenValid::class)
+    ->group(function () {
+       Route::post('/store', 'storeGuess');
+    });
 
 
 

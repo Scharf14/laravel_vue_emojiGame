@@ -6,7 +6,6 @@ use App\Commands\AuthCommands\LoginCommand;
 use App\Commands\AuthCommands\LogoutCommand;
 use App\Commands\AuthCommands\RegisterCommand;
 use App\DTO\AuthDTO;
-use Illuminate\Http\JsonResponse;
 
 readonly class AuthService
 {

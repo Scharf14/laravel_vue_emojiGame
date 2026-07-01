@@ -14,6 +14,7 @@ function sendIsLoading() {
 onMounted(() =>
     sendIsLoading(),
 )
+
 </script>
 
 
@@ -38,13 +39,11 @@ onMounted(() =>
 }
 
 .film-container img {
-  max-width: 350px;
-  max-height: 525px;
-  width: auto;
-  height: auto;
+  width: 350px;
+  height: 150px;
   border-radius: 14px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-  object-fit: contain;
+  object-fit: cover;
   border: 3px solid #f2e3cc;
 }
 

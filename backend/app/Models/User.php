@@ -21,8 +21,6 @@ class User extends Model implements Authenticatable
         'token'
     ];
 
-
-
     public function userStat(): HasOne
     {
         return $this->hasOne(UserStat::class);
@@ -31,6 +29,11 @@ class User extends Model implements Authenticatable
     public function avatar(): HasMany
     {
         return $this->hasMany(Avatar::class);
+    }
+
+    public function guesses(): HasMany
+    {
+        return $this->hasMany(Guess::class);
     }
 
     public function getAuthIdentifierName()

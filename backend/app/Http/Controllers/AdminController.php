@@ -31,7 +31,7 @@ class AdminController extends Controller
         ]);
     }
 
-    public function xlsx(XLSXFileRequest $request): JsonResponse
+    public function excel(XLSXFileRequest $request): JsonResponse
     {
         $data = $request->validated();
         $file = $data['file'];
@@ -58,7 +58,7 @@ class AdminController extends Controller
             return null;
         };
 
-        //TODO: выяснить, нужна ли поверка image по хешу чтобы не дублировать изображения в storage
+        //TODO: выяснить, нужна ли поверка image о хешу чтобы не дублировать изображенияп в storage
         $path = $this->apiService->storeAndGetPath($image);
 
         return Film::query()->create([
@@ -71,5 +71,10 @@ class AdminController extends Controller
             'path_to_film' => $path,
             'difficult_id' => $item[$fields['difficult_id']],
         ]);
+    }
+
+    public function users()
+    {
+
     }
 }

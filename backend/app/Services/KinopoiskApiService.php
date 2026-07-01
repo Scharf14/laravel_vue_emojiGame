@@ -42,7 +42,6 @@ class KinopoiskApiService implements KinopoiskApiServiceInterface
         return $image;
     }
 
-    //TODO: сомневаюсь на счет того, что функция storageImage должна что либо возвращать
     public function storeAndGetPath($image): string
     {
         $path = 'films/' . Str::random(10) . '.jpg';

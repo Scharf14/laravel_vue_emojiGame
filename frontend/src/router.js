@@ -5,14 +5,23 @@ import AuthorizationView from "@/Components/Pages/AuthorizationPage.vue";
 import UserDataView from "@/Components/Pages/UserDataPage.vue";
 import AdminPanel from "@/Components/Pages/AdminPanelPage.vue";
 import {useAuthStore} from "../stores/authStore.js";
-
+import ReviewsAdmin from "@/Components/AdminPanel/ReviewsAdmin.vue";
+import UserAdmin from "@/Components/AdminPanel/UserAdmin.vue";
+import MovieEditorAdmin from "@/Components/AdminPanel/MovieEditorAdmin.vue";
+import StatisticsAdmin from "@/Components/AdminPanel/StatisticsAdmin.vue";
 
 const routes = [
     {path: '/', component: GameView, name: 'root'},
     {path: '/registration', component: RegistrationView, name: 'register'},
     {path: '/authorization', component: AuthorizationView, name: 'login'},
     {path: '/profile', component: UserDataView, name: 'profile'},
-    {path: '/admin', component: AdminPanel, name: 'admin'},
+    {path: '/admin', component: AdminPanel, name: 'admin', children: [
+            {path: 'reviews', component: ReviewsAdmin, name: 'admin.reviews'},
+            {path: 'movie', component: MovieEditorAdmin, name: 'admin.movie'},
+            {path: 'statistics', component: StatisticsAdmin, name: 'admin.statistics'},
+            {path: 'user', component: UserAdmin, name: 'admin.user'},
+            ]
+    },
 ]
 
 const router = createRouter({
@@ -37,5 +46,4 @@ function isAuthenticated(authStore) {
     return authStore.checkAuth()
 }
 
-//TODO Если нет данных пользователя, изначально отправлять его на страницу регистрации, добавить кнопку на форму регистрации "У вас уже есть аккаунт? Войти"
 export default router

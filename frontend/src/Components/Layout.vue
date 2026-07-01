@@ -62,9 +62,10 @@ onMounted(() => {
           </ul>
         </nav>
       </div>
+      <slot></slot>
     </header>
   </div>
-  <slot></slot>
+
 </template>
 
 <style scoped>

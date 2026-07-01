@@ -54,15 +54,15 @@ function uploadAvatar() {
       })
 }
 
-onMounted(() => {
-  avatarStore.getAvatar()
-})
-
 function sendAvatar(event) {
   avatarStore.avatar = event.target.files[0];
   storeAvatar();
   uploadAvatar();
 }
+
+onMounted(() => {
+  avatarStore.getAvatar()
+})
 
 </script>
 
