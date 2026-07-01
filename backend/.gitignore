@@ -19,9 +19,9 @@
 /storage/*.key
 /storage/pail
 /vendor
-.idea
 Homestead.json
 Homestead.yaml
 Thumbs.db
 .env.example
 .env.testing
+.idea
